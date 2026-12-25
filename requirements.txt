@@ -1,0 +1,9 @@
+# The paper used the PyTorch 2.3 (CUDA 12.1) module of the MoHESR HPC facility
+torch>=2.3
+torchvision>=0.18
+timm>=0.9
+numpy
+scipy
+scikit-learn
+pillow
+matplotlib

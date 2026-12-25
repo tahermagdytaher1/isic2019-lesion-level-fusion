@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or the lesion-level split, please cite the paper."
+title: "Fusion of Vision Transformer and Texture Features with Ensemble Learning for Skin Lesion Classification: A Lesion-Level Evaluation"
+type: software
+license: MIT
+authors:
+  - family-names: Magdy
+    given-names: Taher
+  - family-names: Hamza
+    given-names: Hanaa M.
+  - family-names: Lashin
+    given-names: Nabil A.
+  - family-names: Albahli
+    given-names: Afnan
+  - family-names: Alsahafi
+    given-names: Yousef S.
+  - family-names: Hosny
+    given-names: Khalid M.
+    email: k_hosny@zu.edu.eg

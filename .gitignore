@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+data/
+weights/
+external/
+revision_results*/
+*.npz
+*.txt.tmp
