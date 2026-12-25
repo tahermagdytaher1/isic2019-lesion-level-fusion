@@ -1,0 +1,143 @@
+SUMMARY  2026-12-24 12:53
+finished runs: [0, 1, 2, 3, 4, 5, 6, 7, 8]  (0 final, 1-5 folds, 6-8 baselines)
+
+== Q1 DATA AND SPLIT (grouped by lesion)
+{"labels": "<RVIT>/data/ISIC_2019_Training_GroundTruth.csv", "metadata": "<RVIT>/data/ISIC_2019_Training_Metadata.csv", "images": 25331, "files_missing": 0, "without_lesion_id": 2084}
+{"threshold": 0.997, "near_duplicate_pairs": 181, "lesions_joined": 16, "groups": 13915, "largest_group": 31}
+class     train  validation   test
+MEL        3256         362    904
+NV         9270        1030   2575
+BCC        2392         266    665
+AK          624          69    174
+BKL        1890         210    524
+DF          172          19     48
+VASC        183          20     50
+SCC         452          50    126
+total     18239        2026   5066
+
+== Q3 ABLATION ON THE HOLD-OUT TEST SET (A1-A7, T, L use the same NN classifier)
+configuration                                       acc   bacc   prec     F1     MCC
+A1 ViT                                            75.94  60.45  65.36  62.52  0.6411
+A2 Swin                                           77.08  63.35  68.77  65.34  0.6600
+A3 ViT+Swin                                       76.43  62.26  66.45  63.91  0.6517
+A4 ViT+Swin+LBP                                   76.37  62.09  66.42  63.94  0.6494
+A5 ViT+Swin+GLCM                                  77.24  61.01  69.80  64.10  0.6615
+A6 ViT+Swin+LBP+GLCM                              77.22  62.22  67.65  64.34  0.6601
+A7 A6+PCA, NN                                     77.38  61.09  69.60  64.32  0.6621
+A8 A6+PCA, RF                                     77.34  57.99  72.52  62.11  0.6610
+A9 A6+PCA, GB                                     78.07  63.22  70.53  66.18  0.6733
+A10 A6+PCA, equal voting                          77.87  61.90  70.59  65.19  0.6699
+A11 A6+PCA, weighted voting (proposed)            77.38  61.09  69.60  64.32  0.6621
+T1 LBP                                            59.89  27.08  32.81  27.58  0.3711
+T2 GLCM                                           61.98  28.79  44.97  30.02  0.4053
+T3 LBP+GLCM                                       62.32  32.23  38.93  33.55  0.4292
+L1 ViT+LBP+GLCM                                   75.52  59.37  64.92  61.76  0.6343
+L2 Swin+LBP+GLCM                                  76.77  62.71  67.99  64.49  0.6548
+E1 ViT+Swin+PCA, weighted voting (no texture)     78.03  61.06  69.37  64.06  0.6728
+B Swin-T (softmax head)                           76.87  61.07  70.01  64.19  0.6568
+B ViT-B/16 (softmax head)                         75.50  63.22  61.62  62.14  0.6429
+configuration                                       acc   bacc   prec     F1     MCC
+B resnet50                                        75.78  58.65  65.53  61.24  0.6397
+configuration                                       acc   bacc   prec     F1     MCC
+B convnext_tiny                                   77.04  62.04  69.28  64.95  0.6593
+configuration                                       acc   bacc   prec     F1     MCC
+B efficientnet_b0                                 77.26  60.37  66.63  62.58  0.6590
+
+proposed, 95% bootstrap CI: acc 0.7738 [0.7621, 0.7856]  bacc 0.6109 [0.5859, 0.6370]  prec 0.6960 [0.6678, 0.7241]  f1 0.6432 [0.6178, 0.6669]  mcc 0.6621 [0.6454, 0.6788]
+macro specificity 0.9587
+
+== PER CLASS, PROPOSED
+class  precision sensitivity specificity      F1
+MEL        70.33       62.94       94.23   66.43
+NV         85.02       89.71       83.66   87.30
+BCC        75.51       83.46       95.91   79.29
+AK         45.08       31.61       98.63   37.16
+BKL        62.98       62.98       95.73   62.98
+DF         81.48       45.83       99.90   58.67
+VASC       93.18       82.00       99.94   87.23
+SCC        43.18       30.16       98.99   35.51
+
+== PER-CLASS RECALL, WITH AND WITHOUT TEXTURE
+                                                    MEL     NV    BCC     AK    BKL     DF   VASC    SCC
+A3 ViT+Swin                                       63.83  87.38  82.41  32.18  63.17  54.17  80.00  34.92
+A6 ViT+Swin+LBP+GLCM                              63.16  89.90  79.40  25.86  65.08  56.25  84.00  34.13
+E1 ViT+Swin+PCA, weighted voting (no texture)     65.15  89.75  85.41  33.91  62.21  37.50  82.00  32.54
+A11 A6+PCA, weighted voting (proposed)            62.94  89.71  83.46  31.61  62.98  45.83  82.00  30.16
+
+== McNEMAR TESTS (only first right / only second right / p)
+A2 Swin                                        vs A3 ViT+Swin                                     224 /  191 / p=0.1161
+A3 ViT+Swin                                    vs A6 ViT+Swin+LBP+GLCM                            118 /  158 / p=0.01874
+A6 ViT+Swin+LBP+GLCM                           vs A7 A6+PCA, NN                                   109 /  117 / p=0.6416
+A7 A6+PCA, NN                                  vs A11 A6+PCA, weighted voting (proposed)            0 /    0 / p=1
+A10 A6+PCA, equal voting                       vs A11 A6+PCA, weighted voting (proposed)           88 /   63 / p=0.05045
+E1 ViT+Swin+PCA, weighted voting (no texture)  vs A11 A6+PCA, weighted voting (proposed)          101 /   68 / p=0.0136
+
+== CONFUSION MATRIX, PROPOSED (rows true, columns predicted)
+MEL    569   252    22     3    48     1     2     7
+NV     131  2310    46     7    77     2     0     2
+BCC     37    31   555    14    14     1     1    12
+AK      12     8    43    55    43     0     0    13
+BKL     42    97    14    27   330     1     0    13
+DF       1    14     7     1     0    22     0     3
+VASC     3     1     5     0     0     0    41     0
+SCC     14     4    43    15    12     0     0    38
+
+== Q4 ONE-VS-REST AUC, PROPOSED
+MEL    0.9106
+NV     0.9368
+BCC    0.9650
+AK     0.8656
+BKL    0.9193
+DF     0.9233
+VASC   0.9505
+SCC    0.8869
+macro  0.9198
+
+== Q5 SETTINGS THAT WERE USED
+recipe selection on validation data (macro F1, accuracy, training accuracy):
+  base      vit 0.6386 0.7878 0.9501   swin 0.6476 0.7912 0.9481
+  mixup     vit 0.6390 0.7922 0.9875   swin 0.6498 0.7892 0.9365
+  weighted  vit 0.6417 0.7774 0.9343   swin 0.6280 0.7705 0.9724
+chosen: {'vit': 'weighted', 'swin': 'mixup'}
+AdamW, weight decay 0.05, learning rates {'vit': 3e-05, 'swin': 0.0001, 'convnext_tiny': 0.0001, 'resnet50': 0.0003, 'efficientnet_b0': 0.0003}, 2 warm-up epochs then cosine, batch 32, 30 epochs, label smoothing 0.1, drop path 0.1, dropout 0.2, weight averaging 0.999, 4-flip averaging at prediction, all layers fine-tuned, seed 42
+vit   timm vit_base_patch16_224 weights=augreg2_in21k_ft_in1k, 85.8 M parameters, 19.3 ms/image
+swin  timm swin_tiny_patch4_window7_224 weights=ms_in1k, 27.5 M parameters, 8.9 ms/image
+resnet50 timm resnet50 weights=a1_in1k, 23.5 M parameters, 6.4 ms/image
+convnext_tiny timm convnext_tiny weights=in12k_ft_in1k, 27.8 M parameters, 6.9 ms/image
+efficientnet_b0 timm efficientnet_b0 weights=ra_in1k, 4.0 M parameters, 7.8 ms/image
+LBP: uniform, 8 neighbours, radius 1, 59 bins x RGB = 177. GLCM: 32 levels, distances 1-14, angles 0/45/90/135, 4 properties, RGB = 672. Texture 30.0 ms/image
+PCA: 512 components keep 96.39% of the variance (fitted on training data)
+RF: 500 trees. GB: histogram gradient boosting, 150 iterations, lr 0.1, 31 leaves. NN: 512 ReLU units, dropout 0.3, Adam 1e-3, up to 40 epochs
+voting weights RF/GB/NN: [0.0, 0.0, 1.0] (without texture: [0.6, 0.2, 0.2])
+
+== R1.5 ACCURACY OF THE NETWORKS (train / validation / test)
+vit   0.9343 / 0.7774 / 0.7550
+swin  0.9365 / 0.7892 / 0.7687
+
+== R2.5 BLOCK PERMUTATION IMPORTANCE, PROPOSED (drop in accuracy, drop in macro F1, SDs), points
+vit        11.90  30.31   (0.43, 0.74)
+swin       27.67  23.17   (0.34, 0.65)
+lbp        -0.14   0.01   (0.18, 0.25)
+glcm       -0.03   0.15   (0.10, 0.25)
+lbp+glcm    0.06   0.38   (0.11, 0.24)
+
+== Q2 CROSS-VALIDATION, 5 of 5 folds (mean +/- SD)
+A1 ViT                                           acc 76.38+/-1.25  bacc 59.78+/-1.89  F1 62.19+/-1.90  MCC 0.6482+/-0.0174
+A2 Swin                                          acc 76.83+/-1.02  bacc 59.54+/-2.35  F1 61.81+/-2.13  MCC 0.6552+/-0.0145
+A3 ViT+Swin                                      acc 77.06+/-1.21  bacc 60.75+/-2.06  F1 63.47+/-1.80  MCC 0.6592+/-0.0159
+A4 ViT+Swin+LBP                                  acc 76.96+/-1.39  bacc 60.20+/-2.48  F1 63.15+/-2.01  MCC 0.6572+/-0.0208
+A5 ViT+Swin+GLCM                                 acc 77.37+/-0.99  bacc 61.08+/-1.83  F1 63.54+/-2.24  MCC 0.6639+/-0.0139
+A6 ViT+Swin+LBP+GLCM                             acc 77.07+/-1.10  bacc 60.83+/-2.66  F1 63.18+/-2.18  MCC 0.6596+/-0.0148
+A7 A6+PCA, NN                                    acc 77.09+/-1.13  bacc 59.68+/-1.91  F1 62.94+/-1.71  MCC 0.6587+/-0.0164
+A8 A6+PCA, RF                                    acc 77.30+/-1.22  bacc 54.91+/-1.18  F1 59.68+/-1.34  MCC 0.6591+/-0.0168
+A9 A6+PCA, GB                                    acc 77.64+/-1.39  bacc 59.51+/-1.99  F1 63.12+/-2.02  MCC 0.6657+/-0.0200
+A10 A6+PCA, equal voting                         acc 77.91+/-1.24  bacc 59.90+/-1.51  F1 63.72+/-1.76  MCC 0.6700+/-0.0177
+A11 A6+PCA, weighted voting (proposed)           acc 77.39+/-1.42  bacc 59.50+/-1.80  F1 63.24+/-1.97  MCC 0.6628+/-0.0202
+T1 LBP                                           acc 60.23+/-0.27  bacc 26.76+/-0.41  F1 27.15+/-0.55  MCC 0.3793+/-0.0028
+T2 GLCM                                          acc 63.39+/-1.30  bacc 32.21+/-2.19  F1 33.60+/-2.21  MCC 0.4344+/-0.0241
+T3 LBP+GLCM                                      acc 64.04+/-0.98  bacc 35.18+/-2.39  F1 36.66+/-1.93  MCC 0.4506+/-0.0142
+L1 ViT+LBP+GLCM                                  acc 76.53+/-1.15  bacc 59.06+/-1.99  F1 61.51+/-1.67  MCC 0.6497+/-0.0161
+L2 Swin+LBP+GLCM                                 acc 76.98+/-1.06  bacc 60.75+/-3.05  F1 62.74+/-2.80  MCC 0.6581+/-0.0170
+E1 ViT+Swin+PCA, weighted voting (no texture)    acc 77.36+/-1.44  bacc 59.92+/-1.96  F1 63.28+/-1.56  MCC 0.6622+/-0.0203
+B Swin-T (softmax head)                          acc 77.22+/-1.03  bacc 58.97+/-2.21  F1 62.10+/-1.79  MCC 0.6594+/-0.0155
+B ViT-B/16 (softmax head)                        acc 76.27+/-1.13  bacc 62.20+/-2.62  F1 61.92+/-1.73  MCC 0.6516+/-0.0157
