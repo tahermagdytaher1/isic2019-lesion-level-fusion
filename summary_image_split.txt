@@ -1,0 +1,56 @@
+IMAGE-LEVEL SPLIT vs LESION-LEVEL SPLIT  2026-12-24 15:10
+
+== OVERLAP IN THE IMAGE-LEVEL SPLIT
+3036 of 5066 test images (59.9%) have another image of the same lesion in training or validation
+class     train  validation   test
+MEL        3255         362    905
+NV         9270        1030   2575
+BCC        2392         266    665
+AK          625          69    173
+BKL        1889         210    525
+DF          173          19     47
+VASC        182          20     51
+SCC         452          51    125
+
+== SAME ROWS, BOTH SPLITS (test set of each split)
+                                                          lesion split             image split   difference (image - lesion)
+configuration                                       acc     F1     MCC      acc     F1     MCC      acc     F1     MCC
+A1 ViT                                            75.94  62.52  0.6411    89.24  86.44  0.8410   +13.30 +23.92 +0.1999
+A2 Swin                                           77.08  65.34  0.6600    88.29  84.28  0.8267   +11.21 +18.94 +0.1668
+A3 ViT+Swin                                       76.43  63.91  0.6517    89.64  86.52  0.8467   +13.21 +22.61 +0.1950
+A4 ViT+Swin+LBP                                   76.37  63.94  0.6494    90.01  86.82  0.8524   +13.64 +22.87 +0.2030
+A5 ViT+Swin+GLCM                                  77.24  64.10  0.6615    89.52  86.04  0.8450   +12.28 +21.94 +0.1835
+A6 ViT+Swin+LBP+GLCM                              77.22  64.34  0.6601    89.48  86.44  0.8444   +12.26 +22.10 +0.1843
+A7 A6+PCA, NN                                     77.38  64.32  0.6621    89.56  86.55  0.8456   +12.18 +22.22 +0.1835
+A8 A6+PCA, RF                                     77.34  62.11  0.6610    89.77  86.62  0.8488   +12.44 +24.51 +0.1879
+A9 A6+PCA, GB                                     78.07  66.18  0.6733    90.01  86.79  0.8522   +11.94 +20.61 +0.1789
+A10 A6+PCA, equal voting                          77.87  65.19  0.6699    89.93  86.86  0.8510   +12.06 +21.67 +0.1811
+A11 A6+PCA, weighted voting (proposed)            77.38  64.32  0.6621    89.56  86.55  0.8456   +12.18 +22.22 +0.1835
+T1 LBP                                            59.89  27.58  0.3711    62.77  32.15  0.4303    +2.88  +4.56 +0.0593
+T2 GLCM                                           61.98  30.02  0.4053    64.29  34.68  0.4449    +2.31  +4.66 +0.0396
+T3 LBP+GLCM                                       62.32  33.55  0.4292    65.53  36.50  0.4699    +3.22  +2.95 +0.0407
+L1 ViT+LBP+GLCM                                   75.52  61.76  0.6343    88.77  85.72  0.8345   +13.25 +23.96 +0.2002
+L2 Swin+LBP+GLCM                                  76.77  64.49  0.6548    88.16  83.70  0.8251   +11.39 +19.21 +0.1703
+E1 ViT+Swin+PCA, weighted voting (no texture)     78.03  64.06  0.6728    89.68  86.54  0.8475   +11.65 +22.48 +0.1747
+B Swin-T (softmax head)                           76.87  64.19  0.6568    88.27  83.83  0.8266   +11.41 +19.63 +0.1698
+B ViT-B/16 (softmax head)                         75.50  62.14  0.6429    89.24  86.04  0.8416   +13.74 +23.90 +0.1988
+
+proposed, image split, 95% bootstrap CI: acc 0.8956 [0.8869, 0.9041]  bacc 0.8578 [0.8373, 0.8771]  prec 0.8744 [0.8552, 0.8925]  f1 0.8655 [0.8480, 0.8811]  mcc 0.8456 [0.8328, 0.8577]
+macro AUC  image split 0.9808   lesion split 0.9198
+
+== PER-CLASS RECALL OF THE PROPOSED MODEL
+                  MEL     NV    BCC     AK    BKL     DF   VASC    SCC
+lesion split    62.94  89.71  83.46  31.61  62.98  45.83  82.00  30.16
+image split     82.21  94.76  91.88  77.46  80.19  87.23  94.12  78.40
+
+== NETWORK ACCURACY, IMAGE SPLIT (train / validation / test)
+vit   0.9967 / 0.8969 / 0.8924
+swin  0.9804 / 0.8860 / 0.8827
+voting weights RF/GB/NN: [0.15, 0.0, 0.85] (without texture: [0.15, 0.0, 0.85])
+
+== BLOCK PERMUTATION IMPORTANCE, IMAGE SPLIT (drop in accuracy, drop in macro F1), points
+vit        55.81  73.44
+swin        0.44   0.55
+lbp        -0.09  -0.13
+glcm        0.01   0.07
+lbp+glcm   -0.07  -0.06
